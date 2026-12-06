@@ -1,0 +1,30 @@
+[
+  {
+    "bookingDate": "21-01-2027",
+    "bookingDateStatus": 1
+  },
+  {
+    "bookingDate": "22-01-2027",
+    "bookingDateStatus": 1
+  },
+  {
+    "bookingDate": "25-01-2027",
+    "bookingDateStatus": 1
+  },
+  {
+    "bookingDate": "26-01-2027",
+    "bookingDateStatus": 1
+  },
+  {
+    "bookingDate": "27-01-2027",
+    "bookingDateStatus": 1
+  },
+  {
+    "bookingDate": "28-01-2027",
+    "bookingDateStatus": 1
+  },
+  {
+    "bookingDate": "29-01-2027",
+    "bookingDateStatus": 1
+  }
+]

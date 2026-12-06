@@ -1,0 +1,309 @@
+openapi: 3.1.0
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+info:
+  title: Georgia Practical Driving Exam API (Unofficial)
+  version: 0.1.0
+  summary: Evidence-based description of five observed read-only endpoints.
+  description: |
+    Unofficial documentation derived from sanitized historical observations captured on
+    6 December 2026 and corroborating frontend source references. This is not a provider-published
+    contract and does not establish permission to access or automate the service.
+
+    Authentication and session requirements are **unknown**. This document intentionally does
+    not use `security: []`, because the evidence does not establish explicitly anonymous access.
+    It also does not invent a security scheme, error responses, or write contracts.
+
+    Schemas describe observed response shapes and remain open to additional properties. Fields
+    observed only as `null` have no asserted non-null type. Historical examples are not current
+    availability.
+servers:
+  - url: https://exam-booking.sa.gov.ge
+    description: Origin observed in the supplied research material
+tags:
+  - name: Personal context
+    description: Read endpoints that require a sensitive PersonalNumber query value.
+  - name: Availability discovery
+    description: Read-only category, center, date, and time-frame discovery.
+x-unofficial: true
+x-evidence-captured-on: 2026-12-06
+x-authentication-status: unknown
+paths:
+  /practical/active-request:
+    get:
+      operationId: getActiveRequest
+      summary: Get the active-request record for a personal number
+      description: |
+        One HTTP 200 response was supplied. It contained `serviceCodeId: 0` and four null fields.
+        Non-null field types, other states, authentication, and error responses are unknown.
+        No executable example is provided because the request carries sensitive identity data.
+      tags:
+        - Personal context
+      x-evidence: observed-response-and-frontend-source
+      parameters:
+        - $ref: '#/components/parameters/PersonalNumber'
+      responses:
+        '200':
+          description: Observed JSON object; other valid states and fields may exist.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActiveRequest'
+              examples:
+                noPopulatedRequestObserved:
+                  summary: Sanitized historical response
+                  value:
+                    serviceCodeId: 0
+                    serviceCodeName: null
+                    examDate: null
+                    serviceRequestId: null
+                    phone: null
+  /practical/categories:
+    get:
+      operationId: getExamCategories
+      summary: Get exam categories for a personal-number context
+      description: |
+        One HTTP 200 response containing a single category was supplied. The owner confirmed that
+        `isFirstAttempt=1` means first attempt and `isFirstAttempt=0` means repeat attempt. The
+        complete category set, authentication, and error responses are unknown. No executable
+        request example is provided because the request carries sensitive identity data.
+      tags:
+        - Personal context
+        - Availability discovery
+      x-evidence: observed-response-and-frontend-source
+      parameters:
+        - $ref: '#/components/parameters/PersonalNumber'
+      responses:
+        '200':
+          description: Observed JSON array; it is not known whether it can be empty.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ExamCategory'
+              examples:
+                oneObservedCategory:
+                  summary: Sanitized historical response
+                  value:
+                    - code: 4
+                      name: B კატეგორია ავტომატიკა
+                      isFirstAttempt: 0
+  /practical/centers:
+    get:
+      operationId: getExamCenters
+      summary: Get service centers for a category and attempt value
+      description: |
+        A response was supplied for category `4` and repeat attempt (`isFirstAttempt=0`). The list
+        is contextual, not a closed set. Authentication, results for other inputs, and error
+        responses are unknown.
+      tags:
+        - Availability discovery
+      x-evidence: observed-response-and-frontend-source
+      parameters:
+        - $ref: '#/components/parameters/CategoryCode'
+        - $ref: '#/components/parameters/IsFirstAttempt'
+      responses:
+        '200':
+          description: Observed JSON array of service centers.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ExamCenter'
+              examples:
+                observedExcerpt:
+                  summary: Rustavi entry from the historical response
+                  value:
+                    - serviceCenterId: 15
+                      serviceCenterName: რუსთავი
+  /practical/dates:
+    get:
+      operationId: getExamDates
+      summary: Get date records for a category and center
+      description: |
+        HTTP 200 with an empty array was observed for Rustavi (`CenterId=15`), category `4`, and
+        repeat attempt (`isFirstAttempt=0`). A separate nonempty historical response established
+        the item shape, but its center attribution is unresolved and it must not be represented
+        as verified Rustavi availability. Authentication, status semantics, and error responses
+        are unknown.
+      tags:
+        - Availability discovery
+      x-evidence: observed-responses-and-frontend-source
+      parameters:
+        - $ref: '#/components/parameters/CategoryCode'
+        - $ref: '#/components/parameters/CenterId'
+        - $ref: '#/components/parameters/IsFirstAttempt'
+      responses:
+        '200':
+          description: Observed JSON array, which may be empty.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ExamDate'
+              examples:
+                emptyRustaviObservation:
+                  summary: Direct Rustavi response reported in the handoff
+                  value: []
+                nonemptyUnattributedObservation:
+                  summary: Historical item shape; center attribution unresolved
+                  value:
+                    - bookingDate: 21-01-2027
+                      bookingDateStatus: 1
+  /practical/date-frames:
+    get:
+      operationId: getExamTimeFrames
+      summary: Get time frames for an exam date and personal-number context
+      description: |
+        A nine-item Poti response was supplied for category `4`, repeat attempt
+        (`isFirstAttempt=0`), and exam date `2027-01-25`. Historical IDs are examples, not reusable
+        booking credentials. Authentication, completeness, ID stability, eligibility effects,
+        and error responses are unknown. No executable request example is provided because the
+        request carries sensitive identity data.
+      tags:
+        - Personal context
+        - Availability discovery
+      x-evidence: observed-response-and-frontend-source
+      parameters:
+        - $ref: '#/components/parameters/CategoryCode'
+        - $ref: '#/components/parameters/CenterId'
+        - $ref: '#/components/parameters/ExamDate'
+        - $ref: '#/components/parameters/PersonalNumber'
+        - $ref: '#/components/parameters/IsFirstAttempt'
+      responses:
+        '200':
+          description: Observed JSON array of time frames.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ExamTimeFrame'
+              examples:
+                observedExcerpt:
+                  summary: One item from the historical Poti response
+                  value:
+                    - timeFrameId: 675347
+                      timeFrameName: '09:40'
+components:
+  parameters:
+    PersonalNumber:
+      name: PersonalNumber
+      in: query
+      required: true
+      description: |
+        Sensitive personal identifier used in the observed request shape. Its format and length
+        are intentionally not documented. Use only with explicit authorization and avoid logs,
+        shell history, analytics, and shared URLs.
+      schema:
+        type: string
+      x-sensitive: true
+      x-example-intentionally-omitted: true
+    CategoryCode:
+      name: CategoryCode
+      in: query
+      required: true
+      description: Integer category code. Value 4 was observed as B automatic; no closed set is known.
+      schema:
+        type: integer
+    CenterId:
+      name: CenterId
+      in: query
+      required: true
+      description: Integer center identifier. Known mappings are contextual and not a closed set.
+      schema:
+        type: integer
+    IsFirstAttempt:
+      name: isFirstAttempt
+      in: query
+      required: true
+      description: |
+        Integer parameter with exact observed casing. The owner confirmed that 1 means first
+        attempt and 0 means repeat attempt.
+      schema:
+        type: integer
+        enum:
+          - 0
+          - 1
+      x-evidence: owner-clarification
+    ExamDate:
+      name: ExamDate
+      in: query
+      required: true
+      description: Calendar date; the observed request used YYYY-MM-DD.
+      schema:
+        type: string
+        format: date
+  schemas:
+    ActiveRequest:
+      type: object
+      description: |
+        Observed response object. All five named fields were present in one capture, but requiredness
+        across other states is unknown. Fields observed only as null intentionally have no type.
+      properties:
+        serviceCodeId:
+          type: integer
+          description: Observed as 0; meaning and other values are unknown.
+        serviceCodeName:
+          description: Observed only as null; non-null type is unknown.
+        examDate:
+          description: Observed only as null; non-null type and format are unknown.
+        serviceRequestId:
+          description: Observed only as null; non-null type is unknown.
+        phone:
+          description: Observed only as null; non-null type/format are unknown and may be sensitive.
+      additionalProperties: true
+    ExamCategory:
+      type: object
+      description: Observed category item; requiredness and additional fields are not established.
+      properties:
+        code:
+          type: integer
+          description: Category code; value 4 was observed.
+        name:
+          type: string
+          description: Georgian display label in the supplied response.
+        isFirstAttempt:
+          type: integer
+          enum:
+            - 0
+            - 1
+          description: Value 1 means first attempt; value 0 means repeat attempt. The captured item used 0.
+      additionalProperties: true
+    ExamCenter:
+      type: object
+      description: Observed center item; the captured center set is not exhaustive.
+      properties:
+        serviceCenterId:
+          type: integer
+        serviceCenterName:
+          type: string
+          description: Georgian display name in the supplied response.
+      additionalProperties: true
+    ExamDate:
+      type: object
+      description: |
+        Item shape from a nonempty historical fixture whose exact center attribution is unresolved.
+        Requiredness and additional fields are not established.
+      properties:
+        bookingDate:
+          type: string
+          pattern: ^[0-9]{2}-[0-9]{2}-[0-9]{4}$
+          description: Observed as DD-MM-YYYY. Validate the calendar date before normalization.
+        bookingDateStatus:
+          type: integer
+          description: Value 1 was observed; its meaning and complete value set are unknown.
+      additionalProperties: true
+    ExamTimeFrame:
+      type: object
+      description: Observed historical time-frame item; identifier stability is unknown.
+      properties:
+        timeFrameId:
+          type: integer
+        timeFrameName:
+          type: string
+          pattern: ^(?:[01][0-9]|2[0-3]):[0-5][0-9]$
+          description: Observed as HH:mm display text; values in the capture were valid 24-hour times.
+      additionalProperties: true

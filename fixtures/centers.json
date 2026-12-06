@@ -1,0 +1,42 @@
+[
+  {
+    "serviceCenterId": 2,
+    "serviceCenterName": "ქუთაისი"
+  },
+  {
+    "serviceCenterId": 3,
+    "serviceCenterName": "ბათუმი"
+  },
+  {
+    "serviceCenterId": 4,
+    "serviceCenterName": "თელავი"
+  },
+  {
+    "serviceCenterId": 5,
+    "serviceCenterName": "ახალციხე"
+  },
+  {
+    "serviceCenterId": 6,
+    "serviceCenterName": "ზუგდიდი"
+  },
+  {
+    "serviceCenterId": 7,
+    "serviceCenterName": "გორი"
+  },
+  {
+    "serviceCenterId": 8,
+    "serviceCenterName": "ფოთი"
+  },
+  {
+    "serviceCenterId": 9,
+    "serviceCenterName": "ოზურგეთი"
+  },
+  {
+    "serviceCenterId": 10,
+    "serviceCenterName": "საჩხერე"
+  },
+  {
+    "serviceCenterId": 15,
+    "serviceCenterName": "რუსთავი"
+  }
+]
