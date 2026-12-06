@@ -1,6 +1,6 @@
 # Georgia Driving Exam API
 
-Unofficial, evidence-based English documentation for the read-only endpoints observed behind Georgia's practical driving exam booking portal.
+Unofficial English-language documentation for the observed read-only API endpoints of Georgia's practical driving exam booking portal ([https://exam-booking.sa.gov.ge](https://exam-booking.sa.gov.ge)).
 
 > [!IMPORTANT]
 > This project is not affiliated with, endorsed by, or maintained by the Service Agency of Georgia or any other government body. It documents historical observations captured on 6 December 2026. It does not establish permission to access or automate the service.
