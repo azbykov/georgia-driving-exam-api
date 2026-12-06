@@ -1,4 +1,6 @@
-# Observed endpoint contracts
+# Initial endpoint observations
+
+Archived request shapes from the initial December 2026 capture. The follow-up observations are in the current endpoint reference. [Documentation index](../README.md)
 
 Base URL: `https://exam-booking.sa.gov.ge`. Query parameter casing below matches observed requests. Types describe observed examples, not exhaustive server schemas.
 
@@ -10,7 +12,7 @@ Base URL: `https://exam-booking.sa.gov.ge`. Query parameter casing below matches
 | GET | `/practical/dates` | `CategoryCode` (integer), `CenterId` (integer), `isFirstAttempt` (integer) | `dates.json`, `dates-empty.json` |
 | GET | `/practical/date-frames` | `CategoryCode` (integer), `CenterId` (integer), `ExamDate` (YYYY-MM-DD), `PersonalNumber` (string), `isFirstAttempt` (integer) | `date-frames.json` |
 
-All fixtures are in `fixtures/`. For personal-number endpoints, document only placeholder values, no executable examples requiring identity by default. Use only authorized access to one's own data; authentication requirements are unverified.
+The parameters in the table reflect the recorded requests. A later Telavi time-frame request succeeded with `PersonalNumber` omitted. [Historical fixtures](../../fixtures/) · [Current time-frame documentation](../endpoints/date-frames.md)
 
 ## Active request
 Observed HTTP 200. Example object has `serviceCodeId: 0`, and null `serviceCodeName`, `examDate`, `serviceRequestId`, `phone`. Likely no active booking; non-null field types and other states unknown.
@@ -35,10 +37,10 @@ Array of objects with `serviceCenterId` integer and `serviceCenterName` Georgian
 | 15 | Rustavi | რუსთავი |
 
 ## Dates
-Array of objects with `bookingDate` string (observed DD-MM-YYYY) and `bookingDateStatus` integer (observed 1; exact semantics not established). Empty array observed for Rustavi via curl. Normalize valid calendar dates to YYYY-MM-DD; preserve unknown statuses. Do not silently treat unknown statuses as available.
+The original nonempty response contained objects with `bookingDate` in `DD-MM-YYYY` and integer `bookingDateStatus`, observed as `1`. A terminal request for Rustavi returned `[]`. The center for the original nonempty response remains unresolved.
 
 ## Time frames
 Observed request used center 8 (Poti), category 4, repeat attempt (`0`) and ExamDate 2027-01-25. Response contained nine entries with integer `timeFrameId` and string `timeFrameName` (HH:mm). Personal number omitted. IDs are historical and are not reusable booking credentials. Access and booking eligibility are unverified.
 
 ## Source-only endpoints (not verified over HTTP)
-The inspected JavaScript contains practical invoice, manual-booking, unlock-request, terms, validate-recaptcha, send-otp and validate-otp methods. These are outside the read-only SDK scope; do not generate operational examples or infer request bodies. Record as research leads only. Do not implement automated booking, SMS or CAPTCHA handling.
+The inspected frontend refers to practical invoice, manual-booking, unlock-request, terms, reCAPTCHA validation, OTP sending, and OTP validation methods. Their server behavior and request bodies were unverified.

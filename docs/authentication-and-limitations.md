@@ -2,20 +2,24 @@
 
 ## Authentication is unknown
 
-The captured evidence does not establish an authentication contract. Some supplied requests reportedly succeeded without explicit `Authorization` or `Cookie` headers, but that does not prove anonymous access: ambient browser state, upstream controls, or other context may still matter. The OpenAPI document therefore does not declare an empty security requirement and does not invent a security scheme.
+Authentication and session requirements are unknown. The direct Rustavi dates request had no explicit `Authorization` or `Cookie` headers. The Telavi time-frame request succeeded with `PersonalNumber` omitted. The effect of other request context is unverified.
 
-Two endpoints take `PersonalNumber` as a query parameter. Treat that value as sensitive identity data. Use only your own data or data you are explicitly authorized to use, and avoid logs, shell history, analytics, and shared URLs. This repository provides no executable personal-number examples.
+The observed request shapes for `/practical/active-request` and `/practical/categories` include `PersonalNumber`. The parameter was also present in a historical `/practical/date-frames` browser request. Treat it as sensitive and keep it out of logs, shell history, analytics, and shared URLs.
+
+## Network access
+
+On 6 December 2026, a Telavi dates request from a Cloudflare Worker in Amsterdam timed out after 10.05 seconds without an HTTP status. From the owner's network in Georgia, `GET /` returned HTTP 302 in 61 ms. A separate Telavi dates request from that network returned HTTP 200 with `[]`. The cause of the timeout, access from other networks, and the existence of a geographic policy remain unverified. [Evidence and provenance](evidence.md#follow-up-observations)
 
 ## Operational limitations
 
 - The API is undocumented by the provider in the available evidence and may change without notice.
 - Official permission for automated queries, rate limits, caching behavior, and service stability are unknown.
 - HTTP 200 proves only the reported observation. It does not grant permission or establish that every response is accessible in every context.
-- No error response body or status contract was captured, so none is invented in the OpenAPI document.
+- One centers request returned HTTP 500 with plain text labeled `application/json`. Error formats for other requests remain unknown. [Observed error](endpoints/centers.md#observed-http-500-response)
 - A nonempty dates response may depend on session or eligibility context. An empty response does not reveal the cause.
 - Historical dates and time-frame IDs are examples, not current availability and not booking credentials.
 - The owner confirmed both `isFirstAttempt` values: `1` means first attempt and `0` means repeat attempt.
-- The meaning of `bookingDateStatus=1` is not established. It must not be documented as “available” without new evidence.
+- The Telavi time-frame response supports the interpretation of `bookingDateStatus=1` as availability. The exact meaning of the status remains unknown. [Dates evidence](endpoints/dates.md#evidence)
 
 ## Safe-use rules
 

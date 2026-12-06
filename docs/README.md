@@ -5,8 +5,8 @@ This documentation describes observations, not an official or guaranteed API con
 ## Read this first
 
 - [Evidence and provenance](evidence.md) explains what was observed, what came only from frontend source, and what remains a hypothesis.
-- [Authentication and limitations](authentication-and-limitations.md) explains why the API is not described as anonymous and why the examples are intentionally narrow.
-- [Center mappings](center-mappings.md) records the contextual Georgian-to-English mapping from the supplied fixture.
+- Authentication, network access, and response limitations. [Authentication and limitations](authentication-and-limitations.md)
+- Center IDs with Georgian and English names. [Center mappings](../README.md#observed-center-mappings)
 
 ## Observed read endpoints
 
@@ -17,6 +17,10 @@ This documentation describes observations, not an official or guaranteed API con
 - [`GET /practical/date-frames`](endpoints/date-frames.md)
 
 Machine-readable documentation is in [OpenAPI 3.1](../openapi/openapi.yaml). Its response descriptions remain deliberately conservative because the supplied examples do not establish exhaustive server schemas.
+
+## Research archive
+
+The initial research is preserved alongside notes on later observations. [Research archive](research/)
 
 ## Source-only research leads
 

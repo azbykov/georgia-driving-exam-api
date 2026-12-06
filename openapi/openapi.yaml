@@ -9,9 +9,8 @@ info:
     6 December 2026 and corroborating frontend source references. This is not a provider-published
     contract and does not establish permission to access or automate the service.
 
-    Authentication and session requirements are **unknown**. This document intentionally does
-    not use `security: []`, because the evidence does not establish explicitly anonymous access.
-    It also does not invent a security scheme, error responses, or write contracts.
+    Authentication and session requirements are **unknown**. The Telavi time-frame request
+    succeeded with `PersonalNumber` omitted.
 
     Schemas describe observed response shapes and remain open to additional properties. Fields
     observed only as `null` have no asserted non-null type. Historical examples are not current
@@ -25,7 +24,7 @@ tags:
   - name: Availability discovery
     description: Read-only category, center, date, and time-frame discovery.
 x-unofficial: true
-x-evidence-captured-on: 2026-12-06
+x-evidence-captured-on: '2026-12-06'
 x-authentication-status: unknown
 paths:
   /practical/active-request:
@@ -93,9 +92,10 @@ paths:
       operationId: getExamCenters
       summary: Get service centers for a category and attempt value
       description: |
-        A response was supplied for category `4` and repeat attempt (`isFirstAttempt=0`). The list
-        is contextual, not a closed set. Authentication, results for other inputs, and error
-        responses are unknown.
+        Category `4` returned the same 10 centers for repeat attempt (`isFirstAttempt=0`) and
+        first attempt (`isFirstAttempt=1`). Category `2` with `isFirstAttempt=1` returned HTTP 500
+        in one check on 6 December 2026. The range of valid categories and the cause of the error
+        are unknown.
       tags:
         - Availability discovery
       x-evidence: observed-response-and-frontend-source
@@ -117,16 +117,28 @@ paths:
                   value:
                     - serviceCenterId: 15
                       serviceCenterName: რუსთავი
+        '500':
+          description: |
+            Observed for `CategoryCode=2` and `isFirstAttempt=1` on 6 December 2026. The response
+            declared `Content-Type: application/json`. Its body was unquoted Georgian text and
+            could not be parsed as JSON. The message says the service is temporarily unavailable
+            and asks the reader to try again later.
+
+            ```text
+            სერვისი დროებით მიუწვდომელია, გთხოვთ სცადოთ მოგვიანებით
+            ```
+          x-observed-content-type: application/json
+          x-observed-raw-body: 'სერვისი დროებით მიუწვდომელია, გთხოვთ სცადოთ მოგვიანებით'
   /practical/dates:
     get:
       operationId: getExamDates
       summary: Get date records for a category and center
       description: |
         HTTP 200 with an empty array was observed for Rustavi (`CenterId=15`), category `4`, and
-        repeat attempt (`isFirstAttempt=0`). A separate nonempty historical response established
-        the item shape, but its center attribution is unresolved and it must not be represented
-        as verified Rustavi availability. Authentication, status semantics, and error responses
-        are unknown.
+        repeat attempt (`isFirstAttempt=0`). The center for the original nonempty dates fixture
+        remains unresolved. A later repeat-attempt check for Telavi returned three dates with
+        `bookingDateStatus=1`, and a follow-up returned time frames for one of them. The exact
+        status semantics, authentication requirements, and error responses remain unknown.
       tags:
         - Availability discovery
       x-evidence: observed-responses-and-frontend-source
@@ -142,7 +154,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/ExamDate'
+                  $ref: '#/components/schemas/BookingDate'
               examples:
                 emptyRustaviObservation:
                   summary: Direct Rustavi response reported in the handoff
@@ -155,23 +167,28 @@ paths:
   /practical/date-frames:
     get:
       operationId: getExamTimeFrames
-      summary: Get time frames for an exam date and personal-number context
+      summary: Get time frames for an exam date
       description: |
-        A nine-item Poti response was supplied for category `4`, repeat attempt
-        (`isFirstAttempt=0`), and exam date `2027-01-25`. Historical IDs are examples, not reusable
-        booking credentials. Authentication, completeness, ID stability, eligibility effects,
-        and error responses are unknown. No executable request example is provided because the
-        request carries sensitive identity data.
+        On 6 December 2026, a request for Telavi (`CenterId=4`), category `4`, repeat attempt
+        (`isFirstAttempt=0`), and `ExamDate=2026-12-08` returned HTTP 200 with three time frames
+        without `PersonalNumber`. The earlier Poti request included the parameter. Authentication,
+        response completeness, identifier stability, and error responses remain unknown.
       tags:
-        - Personal context
         - Availability discovery
       x-evidence: observed-response-and-frontend-source
       parameters:
         - $ref: '#/components/parameters/CategoryCode'
         - $ref: '#/components/parameters/CenterId'
         - $ref: '#/components/parameters/ExamDate'
-        - $ref: '#/components/parameters/PersonalNumber'
         - $ref: '#/components/parameters/IsFirstAttempt'
+        - name: PersonalNumber
+          in: query
+          required: false
+          description: Sensitive parameter included in the earlier browser request. The Telavi request succeeded with it omitted. Its effect is unknown.
+          schema:
+            type: string
+          x-sensitive: true
+          x-example-intentionally-omitted: true
       responses:
         '200':
           description: Observed JSON array of time frames.
@@ -182,11 +199,20 @@ paths:
                 items:
                   $ref: '#/components/schemas/ExamTimeFrame'
               examples:
-                observedExcerpt:
+                historicalPotiExcerpt:
                   summary: One item from the historical Poti response
                   value:
                     - timeFrameId: 675347
                       timeFrameName: '09:40'
+                telaviWithoutPersonalNumber:
+                  summary: Telavi response for 8 December 2026 with PersonalNumber omitted
+                  value:
+                    - timeFrameId: 656527
+                      timeFrameName: '11:10'
+                    - timeFrameId: 656530
+                      timeFrameName: '13:25'
+                    - timeFrameId: 656534
+                      timeFrameName: '16:10'
 components:
   parameters:
     PersonalNumber:
@@ -282,7 +308,7 @@ components:
           type: string
           description: Georgian display name in the supplied response.
       additionalProperties: true
-    ExamDate:
+    BookingDate:
       type: object
       description: |
         Item shape from a nonempty historical fixture whose exact center attribution is unresolved.
@@ -291,10 +317,10 @@ components:
         bookingDate:
           type: string
           pattern: ^[0-9]{2}-[0-9]{2}-[0-9]{4}$
-          description: Observed as DD-MM-YYYY. Validate the calendar date before normalization.
+          description: Observed as DD-MM-YYYY.
         bookingDateStatus:
           type: integer
-          description: Value 1 was observed; its meaning and complete value set are unknown.
+          description: Value 1 was observed on a Telavi date that also returned time frames. Its exact meaning and the full set of values remain unknown.
       additionalProperties: true
     ExamTimeFrame:
       type: object

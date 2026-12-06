@@ -4,7 +4,7 @@ This repository treats evidence quality as part of the API contract.
 
 ## Before changing a contract
 
-1. Classify the evidence as **observed network response**, **source-only finding**, or **hypothesis**.
+1. Classify the evidence as **observed network response**, **owner clarification**, **source-only finding**, or **hypothesis**.
 2. Record when and how the observation was made, including the request shape and sanitized response.
 3. Remove personal numbers, cookies, tokens, SMS codes, phone numbers, and other session or identity data.
 4. Do not turn a source-only method or inferred meaning into a documented server contract.
@@ -20,8 +20,7 @@ Check local links, compare every contract statement with the research material, 
 - Do not add API clients or executable request examples unless the owner changes the scope.
 - Do not add CAPTCHA/SMS bypasses or automated personal-number requests.
 - Do not copy minified government frontend bundles into the repository.
-- Keep this project independent from Telegram, Cloudflare Workers, and monitoring infrastructure.
-- Do not publish a remote or push changes without the owner's instruction.
+- Keep the API reference independent of the monitoring application's implementation.
 
 ## Licensing
 

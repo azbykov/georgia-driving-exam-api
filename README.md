@@ -10,7 +10,7 @@ Unofficial English-language documentation for the observed read-only API endpoin
 - An [OpenAPI 3.1 specification](openapi/openapi.yaml) for five observed `GET` endpoints.
 - [Per-endpoint documentation](docs/endpoints/) with evidence and uncertainty called out explicitly.
 - [Authentication and limitations](docs/authentication-and-limitations.md).
-- Contextual [center mappings](docs/center-mappings.md).
+- [Center IDs and city names](#observed-center-mappings).
 - The original sanitized historical [JSON fixtures](fixtures/) used as research evidence.
 
 This is intentionally a documentation-only repository. It contains no API client, executable request examples, booking automation, tests, or live-check tooling.
@@ -21,11 +21,11 @@ This is intentionally a documentation-only repository. It contains no API client
 |---|---|---|
 | `GET /practical/active-request` | Supplied browser request/response; HTTP 200 reported | Uses a personal number; non-null field types are unknown |
 | `GET /practical/categories` | Supplied browser request/response; HTTP 200 reported | Uses a personal number; only one returned item was captured |
-| `GET /practical/centers` | Supplied response and frontend source call | Mapping is only observed for category `4`, repeat attempt (`0`) |
-| `GET /practical/dates` | Supplied responses, one direct HTTP 200/`[]`, and frontend source call | The center behind the nonempty fixture is not certain |
-| `GET /practical/date-frames` | Supplied browser response and frontend source call | Historical IDs are not reusable booking credentials |
+| `GET /practical/centers` | Category `4` returned the same 10 centers for both attempt values | Category `2` with attempt `1` returned HTTP 500 with a plain-text body labeled JSON |
+| `GET /practical/dates` | Rustavi returned `[]`. A later Telavi check returned three dates with status `1` | The status meaning and the center of the original nonempty fixture remain open |
+| `GET /practical/date-frames` | Historical Poti response and a Telavi HTTP 200 response without `PersonalNumber` | Authentication and session requirements remain unknown |
 
-See [Evidence and provenance](docs/evidence.md) for the full classification and [Authentication and limitations](docs/authentication-and-limitations.md) before relying on the documented request shapes.
+One access check from a Cloudflare Worker in Amsterdam timed out. The portal responded to checks from the owner's network in Georgia. [Authentication and limitations](docs/authentication-and-limitations.md#network-access)
 
 ## Confirmed attempt values
 
@@ -36,15 +36,31 @@ The repository owner confirmed the parameter semantics:
 | `1` | First attempt |
 | `0` | Repeat attempt |
 
+## Observed center mappings
+
+For `CategoryCode=4`, the API returned the same 10 centers for first and repeat attempts (`isFirstAttempt=1` and `0`). The full set of center IDs is unknown. The API returned the Georgian names below. [Historical repeat-attempt response](fixtures/centers.json)
+
+| ID | English name | Georgian name |
+|---:|---|---|
+| 2 | Kutaisi | ქუთაისი |
+| 3 | Batumi | ბათუმი |
+| 4 | Telavi | თელავი |
+| 5 | Akhaltsikhe | ახალციხე |
+| 6 | Zugdidi | ზუგდიდი |
+| 7 | Gori | გორი |
+| 8 | Poti | ფოთი |
+| 9 | Ozurgeti | ოზურგეთი |
+| 10 | Sachkhere | საჩხერე |
+| 15 | Rustavi | რუსთავი |
+
 ## Documentation
 
 - [Documentation index](docs/README.md)
 - [Evidence and provenance](docs/evidence.md)
 - [Authentication and limitations](docs/authentication-and-limitations.md)
-- [Center mappings](docs/center-mappings.md)
 - [Contributing and research rules](CONTRIBUTING.md)
 
-The original research handoff remains in [API_RESEARCH.md](API_RESEARCH.md), [ENDPOINTS.md](ENDPOINTS.md), and [RESEARCH_NOTES.md](RESEARCH_NOTES.md).
+The original research is archived under [docs/research/](docs/research/).
 
 ## Safety and scope
 
