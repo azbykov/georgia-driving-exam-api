@@ -67,7 +67,3 @@ The original research is archived under [docs/research/](docs/research/).
 This repository deliberately contains no executable requests, booking automation, write endpoint contracts, CAPTCHA or SMS handling, session material, real personal numbers, tokens, or cookies. A successful HTTP response is evidence of an observation, not evidence that unrestricted or automated use is authorized.
 
 Any future live verification must stop on `401`, `403`, CAPTCHA, or another access restriction and must respect `429` and `Retry-After`.
-
-## License
-
-No license has been granted yet. The repository does not claim rights over government software, API behavior, or captured government data. A license for the project's original material should be added only after the owner explicitly approves one.

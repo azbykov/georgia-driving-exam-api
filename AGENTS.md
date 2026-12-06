@@ -11,7 +11,7 @@ Read `README.md`, `docs/evidence.md`, the research archive in `docs/research/`, 
 - OpenAPI 3.1 YAML for the five observed read endpoints. Describe authentication as unknown, not explicitly anonymous; mark uncertain schemas and observed examples. Document personal-number endpoints without real identifiers or executable examples.
 - Per-endpoint Markdown docs, center mappings, authentication/limitations notes.
 - Preserve the sanitized research fixtures as historical evidence, without adding client code, executable request examples, tests, or separate JSON Schema files.
-- A GitHub README, `.gitignore`, and clear structure for future documentation work. Choose a license for original project material only with owner approval; do not imply rights to government code/data.
+- A GitHub README, `.gitignore`, and clear structure for future documentation work.
 - Commit, push, or change Git remotes or GitHub repository settings only at the owner's request.
 
 ## Safety and privacy

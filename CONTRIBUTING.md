@@ -21,7 +21,3 @@ Check local links, compare every contract statement with the research material, 
 - Do not add CAPTCHA/SMS bypasses or automated personal-number requests.
 - Do not copy minified government frontend bundles into the repository.
 - Keep the API reference independent of the monitoring application's implementation.
-
-## Licensing
-
-Do not add a license until the owner approves one. Any future license applies only to original project material and must not imply ownership of government code, API behavior, or data.
