@@ -1,10 +1,10 @@
 # Evidence and provenance
 
-This reference combines sanitized browser and terminal captures with follow-up observations recorded in `geo-pdd-monitor` on 6 December 2026.
+This reference combines sanitized browser and terminal captures with the owner's unpublished records from 6 December 2026. The request and response details from those records are reproduced below.
 
 ## Evidence classes
 
-- **Observed**: a browser or terminal capture, or a dated request and response recorded in the monitor's research logs.
+- **Observed**: a browser or terminal capture, or a dated request and response recorded by the owner.
 - **Owner clarification**: a semantic fact was explicitly supplied by the repository owner after the initial research handoff.
 - **Source-only**: a call was found in the inspected booking frontend JavaScript, but that fact alone does not establish server behavior, authorization, or permission.
 - **Hypothesis**: a possible meaning inferred from a name or UI context. Hypotheses are not modeled as contract guarantees.
@@ -29,15 +29,44 @@ This reference combines sanitized browser and terminal captures with follow-up o
 
 ## Follow-up observations
 
-The related `geo-pdd-monitor` repository recorded these results on 6 December 2026. The source paths below are relative to that repository.
+All checks below took place on 6 December 2026. The network probes have recorded times in Tbilisi local time (UTC+04:00). The other records give the date only.
 
-| Observation | Source |
+### Centers
+
+Both requests were made from the owner's network in Georgia.
+
+| Request | Recorded response |
 |---|---|
-| Category `4` with `isFirstAttempt=1` returned HTTP 200 and the same 10 centers as the repeat-attempt response | `docs/API.md`, **GET /practical/centers** |
-| Category `2` with `isFirstAttempt=1` returned HTTP 500. The header claimed `application/json` and the body was Georgian plain text | `docs/API.md`, **GET /practical/centers** |
-| Telavi, category `4`, repeat attempt, and `ExamDate=2026-12-08` returned HTTP 200 and three time frames with `PersonalNumber` omitted | `docs/API.md`, **GET /practical/date-frames** |
-| A Telavi repeat-attempt dates response contained three records with status `1`. A time-frame request for one of those dates returned times | `docs/IMPLEMENTATION_PLAN.md`, **Phase 0** |
-| A Telavi dates request from a Cloudflare Worker in Amsterdam timed out after 10,050 ms. From Georgia, `GET /` returned HTTP 302 in 61 ms and a separate Telavi dates request returned HTTP 200 with `[]` | `docs/VERIFICATION.md`, **Access probe #1** and **Access probe #2** |
+| `GET /practical/centers?CategoryCode=4&isFirstAttempt=1` | HTTP 200. The owner recorded the same 10 centers as in the [repeat-attempt fixture](../fixtures/centers.json), with IDs `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `10`, and `15`. |
+| `GET /practical/centers?CategoryCode=2&isFirstAttempt=1` | HTTP 500 with `Content-Type: application/json`. The body was unquoted Georgian text, reproduced below. |
+
+```text
+სერვისი დროებით მიუწვდომელია, გთხოვთ სცადოთ მოგვიანებით
+```
+
+### Telavi dates and time frames
+
+From the owner's network in Georgia, `GET /practical/date-frames?CategoryCode=4&CenterId=4&ExamDate=2026-12-08&isFirstAttempt=0` returned HTTP 200. The request omitted `PersonalNumber`. The recorded response was:
+
+```json
+[
+  { "timeFrameId": 656527, "timeFrameName": "11:10" },
+  { "timeFrameId": 656530, "timeFrameName": "13:25" },
+  { "timeFrameId": 656534, "timeFrameName": "16:10" }
+]
+```
+
+The owner also recorded a nonempty `GET /practical/dates` response for Telavi (`CenterId=4`) and repeat attempt (`isFirstAttempt=0`). All three records had `bookingDateStatus=1`. A follow-up time-frame check returned times for one of those dates. The summary omits the exact request URL, the three date values, and the raw dates response. This observation supports the availability interpretation of status `1`. Its exact meaning remains unknown.
+
+### Network probes
+
+| Local time | Network | Request | Recorded result |
+|---|---|---|---|
+| 11:30 | Cloudflare Worker in Amsterdam | `GET /practical/dates?CategoryCode=4&CenterId=4&isFirstAttempt=0` | Timed out after 10,050 ms without an HTTP status. |
+| During the 11:30 check | Owner's network in Georgia | `GET /` | HTTP 302 in 61 ms. |
+| About 11:43 | Owner's network in Georgia | `GET /practical/dates?CategoryCode=4&CenterId=4&isFirstAttempt=0` | HTTP 200 with body `[]`. |
+
+The probes establish a difference between these requests. The cause of the timeout and whether a geographic rule exists remain unknown.
 
 ## Excluded material
 

@@ -18,7 +18,3 @@ The original research notes are archived here with references to the 6 December 
 - Whether cookies or other session context change responses, and how reproducible the observed difference between the Amsterdam Worker and the owner's network is. [Network access](../authentication-and-limitations.md#network-access)
 - Official permission for automatic queries, rate limits, caching, service stability, and the range of error responses.
 - Authentication/session lifetime and write/booking contracts.
-
-## Related project
-
-`geo-pdd-monitor` moved from Cloudflare Workers to a local Node.js process with SQLite in Georgia on 6 December 2026. Its research logs supplied the follow-up observations. [Evidence and provenance](../evidence.md#follow-up-observations)
